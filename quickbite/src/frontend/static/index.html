@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QuickBite | Food delivery</title>
+<style>
+:root{font-family:Inter,system-ui,Arial;color:#172033;background:#f7f8fb}*{box-sizing:border-box}
+body{margin:0}.hero{background:#182b24;color:white;padding:38px max(5vw,20px)}.hero h1{font-size:42px;margin:0 0 8px}.hero p{color:#d4e3d9}
+main{max-width:1100px;margin:28px auto;padding:0 20px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.card{background:white;border:1px solid #e5e9e7;border-radius:14px;padding:18px;box-shadow:0 4px 18px #12251a0a}
+button{border:0;border-radius:8px;background:#16734c;color:white;padding:10px 14px;cursor:pointer;font-weight:600}
+button.secondary{background:#e8f2ec;color:#175b3e}input{padding:10px;border:1px solid #d7dfda;border-radius:8px;width:100%;margin:6px 0 12px}
+.item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #edf0ee}
+small,.muted{color:#69766f}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#101a16;color:#d5f2df;padding:14px;border-radius:10px;min-height:90px}
+</style></head><body>
+<header class="hero"><h1>QuickBite</h1><p>Good food. Great mood. Delivered to your door.</p><span>Cloud-native food delivery demo · 12 microservices</span></header>
+<main>
+<section class="grid">
+<div class="card"><h2>Find food</h2><input id="query" value="biryani" placeholder="Search restaurants or dishes"><button onclick="search()">Search</button><div id="results"></div></div>
+<div class="card"><h2>Your cart</h2><p class="muted">Demo customer: u-1001</p><div id="cart">Loading cart…</div><button onclick="loadCart()" class="secondary">Refresh cart</button></div>
+<div class="card"><h2>Place order</h2><input id="address" value="Whitefield, Bengaluru" aria-label="Delivery address"><button onclick="placeOrder()">Place mock order</button><p class="muted">Payments are simulated; no real money is charged.</p></div>
+</section>
+<section class="card" style="margin-top:18px"><h2>Activity</h2><pre id="output">Welcome to QuickBite. Search for food to begin.</pre></section>
+</main>
+<script>
+const api='/api';
+async function req(path,opts={}){let r=await fetch(api+path,{headers:{'Content-Type':'application/json'},...opts});let t=await r.text();let j;try{j=JSON.parse(t)}catch{j=t}if(!r.ok)throw new Error(JSON.stringify(j));return j}
+function show(x){document.getElementById('output').textContent=JSON.stringify(x,null,2)}
+async function search(){try{let q=encodeURIComponent(document.getElementById('query').value);let x=await req('/search?q='+q);let box=document.getElementById('results');box.innerHTML='';x.items.forEach(i=>{let d=document.createElement('div');d.className='item';let s=document.createElement('span');s.textContent=i.name+' · ₹'+i.price;let b=document.createElement('button');b.textContent='Add';b.onclick=()=>add(i.id);d.append(s,b);box.append(d)});x.restaurants.forEach(r=>{let d=document.createElement('p');d.textContent=r.name+' · '+r.cuisine;box.append(d)});show(x)}catch(e){show({error:String(e)})}}
+async function add(id){try{let x=await req('/cart/items',{method:'POST',body:JSON.stringify({user_id:'u-1001',item_id:id,quantity:1})});renderCart(x);show(x)}catch(e){show({error:String(e)})}}
+function renderCart(x){let el=document.getElementById('cart');el.innerHTML='';x.items.forEach(i=>{let p=document.createElement('p');p.textContent=i.name+' × '+i.quantity+' = ₹'+i.subtotal;el.append(p)});let total=document.createElement('b');total.textContent='Total: ₹'+x.total;el.append(total)}
+async function loadCart(){try{renderCart(await req('/cart/u-1001'))}catch(e){show({error:String(e)})}}
+async function placeOrder(){try{let x=await req('/orders',{method:'POST',body:JSON.stringify({user_id:'u-1001',address:document.getElementById('address').value,payment_method:'MOCK'})});show(x);await loadCart()}catch(e){show({error:String(e)})}}
+loadCart();
+</script></body></html>

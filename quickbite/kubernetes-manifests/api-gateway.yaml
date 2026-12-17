@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-gateway
+  namespace: quickbite
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: api-gateway}
+  template:
+    metadata:
+      labels: {app: api-gateway}
+    spec:
+      containers:
+        - name: api-gateway
+          image: ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/quickbite-api-gateway:v1
+          ports: [{containerPort: 8080}]
+          env:
+            - name: USER_SERVICE_URL
+              value: "http://user-service:8001"
+            - name: RESTAURANT_SERVICE_URL
+              value: "http://restaurant-service:8002"
+            - name: MENU_SERVICE_URL
+              value: "http://menu-service:8003"
+            - name: SEARCH_SERVICE_URL
+              value: "http://search-service:8004"
+            - name: CART_SERVICE_URL
+              value: "http://cart-service:8005"
+            - name: ORDER_SERVICE_URL
+              value: "http://order-service:8006"
+            - name: PAYMENT_SERVICE_URL
+              value: "http://payment-service:8007"
+            - name: INVENTORY_SERVICE_URL
+              value: "http://inventory-service:8008"
+            - name: DELIVERY_SERVICE_URL
+              value: "http://delivery-service:8009"
+            - name: TRACKING_SERVICE_URL
+              value: "http://tracking-service:8010"
+            - name: NOTIFICATION_SERVICE_URL
+              value: "http://notification-service:8011"
+            - name: REVIEW_SERVICE_URL
+              value: "http://review-service:8012"
+          readinessProbe:
+            httpGet: {path: /health, port: 8080}
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 300m, memory: 256Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-gateway
+  namespace: quickbite
+spec:
+  selector: {app: api-gateway}
+  ports:
+    - port: 8080
+      targetPort: 8080

@@ -1,0 +1,248 @@
+{
+  "services": {
+    "user-service": {
+      "build": {
+        "context": ".",
+        "dockerfile": "src/user-service/Dockerfile"
+      },
+      "container_name": "quickbite-user-service",
+      "ports": [
+        "8001:8001"
+      ],
+      "networks": [
+        "quickbite"
+      ],
+      "restart": "unless-stopped"
+    },
+    "restaurant-service": {
+      "build": {
+        "context": ".",
+        "dockerfile": "src/restaurant-service/Dockerfile"
+      },
+      "container_name": "quickbite-restaurant-service",
+      "ports": [
+        "8002:8002"
+      ],
+      "networks": [
+        "quickbite"
+      ],
+      "restart": "unless-stopped"
+    },
+    "menu-service": {
+      "build": {
+        "context": ".",
+        "dockerfile": "src/menu-service/Dockerfile"
+      },
+      "container_name": "quickbite-menu-service",
+      "ports": [
+        "8003:8003"
+      ],
+      "networks": [
+        "quickbite"
+      ],
+      "restart": "unless-stopped"
+    },
+    "search-service": {
+      "build": {
+        "context": ".",
+        "dockerfile": "src/search-service/Dockerfile"
+      },
+      "container_name": "quickbite-search-service",
+      "ports": [
+        "8004:8004"
+      ],
+      "networks": [
+        "quickbite"
+      ],
+      "restart": "unless-stopped",
+      "environment": {
+        "RESTAURANT_SERVICE_URL": "http://restaurant-service:8002",
+        "MENU_SERVICE_URL": "http://menu-service:8003"
+      }
+    },
+    "cart-service": {
+      "build": {
+        "context": ".",
+        "dockerfile": "src/cart-service/Dockerfile"
+      },
+      "container_name": "quickbite-cart-service",
+      "ports": [
+        "8005:8005"
+      ],
+      "networks": [
+        "quickbite"
+      ],
+      "restart": "unless-stopped",
+      "environment": {
+        "MENU_SERVICE_URL": "http://menu-service:8003"
+      }
+    },
+    "order-service": {
+      "build": {
+        "context": ".",
+        "dockerfile": "src/order-service/Dockerfile"
+      },
+      "container_name": "quickbite-order-service",
+      "ports": [
+        "8006:8006"
+      ],
+      "networks": [
+        "quickbite"
+      ],
+      "restart": "unless-stopped",
+      "environment": {
+        "CART_SERVICE_URL": "http://cart-service:8005",
+        "PAYMENT_SERVICE_URL": "http://payment-service:8007",
+        "INVENTORY_SERVICE_URL": "http://inventory-service:8008",
+        "DELIVERY_SERVICE_URL": "http://delivery-service:8009",
+        "TRACKING_SERVICE_URL": "http://tracking-service:8010",
+        "NOTIFICATION_SERVICE_URL": "http://notification-service:8011"
+      }
+    },
+    "payment-service": {
+      "build": {
+        "context": ".",
+        "dockerfile": "src/payment-service/Dockerfile"
+      },
+      "container_name": "quickbite-payment-service",
+      "ports": [
+        "8007:8007"
+      ],
+      "networks": [
+        "quickbite"
+      ],
+      "restart": "unless-stopped"
+    },
+    "inventory-service": {
+      "build": {
+        "context": ".",
+        "dockerfile": "src/inventory-service/Dockerfile"
+      },
+      "container_name": "quickbite-inventory-service",
+      "ports": [
+        "8008:8008"
+      ],
+      "networks": [
+        "quickbite"
+      ],
+      "restart": "unless-stopped"
+    },
+    "delivery-service": {
+      "build": {
+        "context": ".",
+        "dockerfile": "src/delivery-service/Dockerfile"
+      },
+      "container_name": "quickbite-delivery-service",
+      "ports": [
+        "8009:8009"
+      ],
+      "networks": [
+        "quickbite"
+      ],
+      "restart": "unless-stopped"
+    },
+    "tracking-service": {
+      "build": {
+        "context": ".",
+        "dockerfile": "src/tracking-service/Dockerfile"
+      },
+      "container_name": "quickbite-tracking-service",
+      "ports": [
+        "8010:8010"
+      ],
+      "networks": [
+        "quickbite"
+      ],
+      "restart": "unless-stopped"
+    },
+    "notification-service": {
+      "build": {
+        "context": ".",
+        "dockerfile": "src/notification-service/Dockerfile"
+      },
+      "container_name": "quickbite-notification-service",
+      "ports": [
+        "8011:8011"
+      ],
+      "networks": [
+        "quickbite"
+      ],
+      "restart": "unless-stopped"
+    },
+    "review-service": {
+      "build": {
+        "context": ".",
+        "dockerfile": "src/review-service/Dockerfile"
+      },
+      "container_name": "quickbite-review-service",
+      "ports": [
+        "8012:8012"
+      ],
+      "networks": [
+        "quickbite"
+      ],
+      "restart": "unless-stopped"
+    },
+    "api-gateway": {
+      "build": {
+        "context": ".",
+        "dockerfile": "src/api-gateway/Dockerfile"
+      },
+      "ports": [
+        "8080:8080"
+      ],
+      "networks": [
+        "quickbite"
+      ],
+      "environment": {
+        "USER_SERVICE_URL": "http://user-service:8001",
+        "RESTAURANT_SERVICE_URL": "http://restaurant-service:8002",
+        "MENU_SERVICE_URL": "http://menu-service:8003",
+        "SEARCH_SERVICE_URL": "http://search-service:8004",
+        "CART_SERVICE_URL": "http://cart-service:8005",
+        "ORDER_SERVICE_URL": "http://order-service:8006",
+        "PAYMENT_SERVICE_URL": "http://payment-service:8007",
+        "INVENTORY_SERVICE_URL": "http://inventory-service:8008",
+        "DELIVERY_SERVICE_URL": "http://delivery-service:8009",
+        "TRACKING_SERVICE_URL": "http://tracking-service:8010",
+        "NOTIFICATION_SERVICE_URL": "http://notification-service:8011",
+        "REVIEW_SERVICE_URL": "http://review-service:8012"
+      },
+      "depends_on": [
+        "user-service",
+        "restaurant-service",
+        "menu-service",
+        "search-service",
+        "cart-service",
+        "order-service",
+        "payment-service",
+        "inventory-service",
+        "delivery-service",
+        "tracking-service",
+        "notification-service",
+        "review-service"
+      ],
+      "restart": "unless-stopped"
+    },
+    "frontend": {
+      "build": {
+        "context": "src/frontend"
+      },
+      "ports": [
+        "3000:8080"
+      ],
+      "networks": [
+        "quickbite"
+      ],
+      "depends_on": [
+        "api-gateway"
+      ],
+      "restart": "unless-stopped"
+    }
+  },
+  "networks": {
+    "quickbite": {
+      "driver": "bridge"
+    }
+  }
+}
